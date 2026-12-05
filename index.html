@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>InquiryFlow – Live Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--text:#14212b;--muted:#566574;--line:#dde3e9;--brand:#0e4a5c;--brandtxt:#fff;--soft:#e3eff2;--amber:#f2a900;--amberbg:#fff4d6;--ok:#17703a;--okbg:#dff5e6;--bad:#a32121;--badbg:#fbe3e3;--info:#1d4f91;--infobg:#e1ecfa;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1820;--card:#18232d;--text:#e8eef3;--muted:#9fb0bf;--line:#2a3846;--brand:#58b6cc;--brandtxt:#08202a;--soft:#17303a;--amberbg:#3a2d08;--ok:#6fd195;--okbg:#14301f;--bad:#f09a9a;--badbg:#3a1a1a;--info:#8db9f0;--infobg:#142a47;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1820;--card:#18232d;--text:#e8eef3;--muted:#9fb0bf;--line:#2a3846;--brand:#58b6cc;--brandtxt:#08202a;--soft:#17303a;--amberbg:#3a2d08;--ok:#6fd195;--okbg:#14301f;--bad:#f09a9a;--badbg:#3a1a1a;--info:#8db9f0;--infobg:#142a47;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+header.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.02em}
+.logo span{color:var(--brand)}
+.pill{font-size:13px;background:var(--amberbg);color:var(--text);border:1px solid var(--amber);border-radius:99px;padding:3px 12px}
+h1{font-size:clamp(30px,6vw,52px);line-height:1.05;letter-spacing:-.03em;margin:18px 0 14px;font-weight:800;max-width:15em}
+.lede{font-size:18px;color:var(--muted);max-width:36em;margin:0 0 8px}
+.note{font-size:14px;color:var(--muted)}
+.clock{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--brand);color:var(--brandtxt);border-radius:14px;padding:12px 16px;margin:26px 0 14px}
+.clock b{font-size:18px;margin-right:auto}
+.clock small{opacity:.85;flex-basis:100%;font-size:13px}
+button,select,input,textarea{font:inherit;color:inherit}
+.btn{background:var(--brand);color:var(--brandtxt);border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
+.btn.alt{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.clock .btn{background:var(--brandtxt);color:var(--brand);padding:7px 12px}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:transparent;border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:500}
+.tabs button[aria-selected="true"]{background:var(--card);border-color:var(--brand);font-weight:700;box-shadow:inset 0 -3px 0 var(--brand)}
+.panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.panel.on{display:block}
+.site{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.site .bar{background:var(--soft);padding:10px 16px;display:flex;justify-content:space-between;font-weight:700}
+.site .body{padding:20px}
+.grid{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+@media(max-width:620px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:14px;font-weight:500;margin-bottom:4px}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+textarea{min-height:76px;resize:vertical}
+.full{grid-column:1/-1}
+.did{margin-top:18px;background:var(--okbg);border-radius:12px;padding:14px 18px}
+.did ol{margin:6px 0 0;padding-left:20px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;min-width:560px}
+th{text-align:left;font-weight:700;padding:8px 10px;border-bottom:2px solid var(--line);font-size:14px}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tag{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700}
+.t-New{background:var(--infobg);color:var(--info)}.t-Contacted,.t-Pending{background:var(--amberbg);color:var(--text)}
+.t-Quoted{background:var(--soft);color:var(--brand)}.t-Won,.t-Accepted{background:var(--okbg);color:var(--ok)}
+.t-Lost,.t-Declined,.t-Expired{background:var(--badbg);color:var(--bad)}
+td select{width:auto;padding:5px 8px}
+.muted{color:var(--muted);font-size:14px}
+.msg{border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:10px;padding:10px 14px;margin-bottom:10px}
+.msg.owner{border-left-color:var(--amber)}.msg.follow{border-left-color:var(--ok)}
+.msg h4{margin:0 0 2px;font-size:15px}
+.msg p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.empty{padding:26px;text-align:center;color:var(--muted)}
+.cta{margin:34px 0 40px;display:grid;gap:14px;grid-template-columns:2fr 1fr}
+@media(max-width:700px){.cta{grid-template-columns:1fr}}
+.cta .a{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.cta .b{background:var(--brand);color:var(--brandtxt);border-radius:16px;padding:22px}
+.cta ul{padding-left:20px;margin:8px 0 0}
+.cta h2,.cta h3{margin:0 0 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="logo">Inquiry<span>Flow</span></div></header>
+
+<h1>Every inquiry gets a reply. Every quote gets a follow-up.</h1>
+<p class="lede">Try it yourself. Send a test inquiry as a customer, then watch what the business owner sees and what the system does when nobody replies.</p>
+<p class="note">No real emails are sent. Everything here is a simulation.</p>
+
+<div class="clock" role="group" aria-label="Demo clock">
+<b id="dayLabel">Day 0</b>
+<button class="btn" data-skip="1">Skip 1 day</button>
+<button class="btn" data-skip="3">Skip 3 days</button>
+<button class="btn" data-skip="7">Skip 7 days</button>
+<small>Use the clock to see follow-ups go out when a customer stays quiet.</small>
+</div>
+
+<div class="tabs" role="tablist">
+<button role="tab" data-tab="form" aria-selected="true">1. Customer inquiry</button>
+<button role="tab" data-tab="leads" aria-selected="false">2. Owner’s leads</button>
+<button role="tab" data-tab="quotes" aria-selected="false">3. Quotes</button>
+<button role="tab" data-tab="log" aria-selected="false">4. Messages sent <span id="logCount" class="muted"></span></button>
+</div>
+
+<section class="panel on" id="p-form">
+<div class="site">
+<div class="bar"><span>Summit Roofing Co.</span><span class="muted">Sample customer website</span></div>
+<div class="body">
+<h2 style="margin-top:0">Request a free roof estimate</h2>
+<div class="grid">
+<div><label for="fName">Your name</label><input id="fName" value="Jordan Smith"></div>
+<div><label for="fEmail">Email</label><input id="fEmail" type="email" value="jordan@example.com"></div>
+<div class="full"><label for="fService">What do you need?</label>
+<select id="fService"><option>Roof repair</option><option>Roof replacement</option><option>Storm damage inspection</option></select></div>
+<div class="full"><label for="fMsg">Tell us more</label><textarea id="fMsg">Missing shingles after last week’s storm.</textarea></div>
+</div>
+<p><button class="btn" id="sendBtn">Send inquiry</button></p>
+<div id="didBox"></div>
+</div></div>
+</section>
+
+<section class="panel" id="p-leads"><div class="scroll" id="leadsBox"></div></section>
+
+<section class="panel" id="p-quotes">
+<div class="grid">
+<div><label for="qName">Customer</label><input id="qName" value="Priya Patel"></div>
+<div><label for="qAmt">Quote amount ($)</label><input id="qAmt" type="number" value="12500"></div>
+<div class="full"><label for="qJob">Job</label><input id="qJob" value="Full roof replacement"></div>
+</div>
+<p><button class="btn" id="addQuote">Record quote as sent today</button></p>
+<p class="muted">Follow-ups go out on day 2, 5, and 10 after the quote is sent. The quote expires on day 14. Changing the status stops all follow-ups.</p>
+<div class="scroll" id="quotesBox"></div>
+</section>
+
+<section class="panel" id="p-log"><div id="logBox"></div></section>
+
+<div class="cta">
+<div class="a">
+<h2>What this does for your business</h2>
+<ul>
+<li>Replies to every new inquiry right away</li>
+<li>Alerts you and your team</li>
+<li>Follows up on a schedule you approve</li>
+<li>Shows every open lead and quote in one place</li>
+<li>Stops automatically when the customer replies or you mark the job handled</li>
+</ul>
+<p class="muted">InquiryFlow does not promise recovered revenue. It makes sure nothing slips through unnoticed.</p>
+</div>
+<div class="b">
+<h3>Try it on your business</h3>
+<p>Free 15-minute call to see if it fits how you work.</p>
+<p><b>Zainab Shakeel</b><br>zainabshakeel598@gmail.com<br>+92 311 4266245 (phone / WhatsApp)</p>
+</div>
+</div>
+</div>
+
+<script>
+(function(){
+var day=0,nid=1,leads=[],quotes=[],log=[];
+var LEAD_STEPS=[1,3],QUOTE_STEPS=[2,5,10],QUOTE_EXPIRY=14;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function money(n){return "$"+Number(n||0).toLocaleString("en-US")}
+function send(kind,to,subject,body,cls){log.unshift({day:day,kind:kind,to:to,subject:subject,body:body,cls:cls||""})}
+
+function addLead(name,email,service,msg){
+ var l={id:nid++,name:name,email:email,service:service,msg:msg,status:"New",created:day,sent:[false,false]};
+ leads.push(l);
+ send("Acknowledgment to customer",email,"We got your request, "+name.split(" ")[0],"Thanks for contacting Summit Roofing Co. We received your request about “"+service.toLowerCase()+"” and will be in touch shortly.","");
+ send("Alert to business owner","owner@summitroofing.example","New inquiry from "+name,service+": "+msg,"owner");
+ return l;
+}
+function addQuote(name,amt,job){
+ var q={id:nid++,name:name,amt:amt,job:job,status:"Pending",sentDay:day,sent:[false,false,false]};
+ quotes.push(q);
+ send("Alert to business owner","owner@summitroofing.example","Quote recorded for "+name,job+" for "+money(amt)+". Follow-ups scheduled.","owner");
+ return q;
+}
+function step(){
+ day++;
+ leads.forEach(function(l){
+  if(l.status!=="New")return;
+  LEAD_STEPS.forEach(function(d,i){
+   if(!l.sent[i]&&day-l.created>=d){l.sent[i]=true;
+    send("Follow-up to customer",l.email,"Still need help with your roof?","Hi "+l.name.split(" ")[0]+", just checking in on your request. Reply to this email and we’ll get you scheduled.","follow");}
+  });
+  if(day-l.created===3&&l.sent[1]) send("Alert to business owner","owner@summitroofing.example",l.name+" has not been contacted","This lead is still marked New after 3 days.","owner");
+ });
+ quotes.forEach(function(q){
+  if(q.status!=="Pending")return;
+  QUOTE_STEPS.forEach(function(d,i){
+   if(!q.sent[i]&&day-q.sentDay>=d){q.sent[i]=true;
+    send("Quote follow-up to customer",q.name.toLowerCase().replace(/\s+/g,".")+"@example.com","Following up on your "+q.job.toLowerCase()+" quote","Hi "+q.name.split(" ")[0]+", checking in on the "+money(q.amt)+" quote we sent. Happy to answer any questions.","follow");}
+  });
+  if(day-q.sentDay>=QUOTE_EXPIRY){q.status="Expired";
+   send("Alert to business owner","owner@summitroofing.example","Quote expired: "+q.name,"No response after "+QUOTE_EXPIRY+" days.","owner");}
+ });
+}
+
+function statusSel(opts,cur,type,id){
+ return '<select data-type="'+type+'" data-id="'+id+'" aria-label="Change status">'+opts.map(function(o){return '<option'+(o===cur?' selected':'')+'>'+o+'</option>'}).join("")+'</select>';
+}
+function nextLead(l){
+ if(l.status!=="New")return "Stopped. Status is "+l.status.toLowerCase();
+ for(var i=0;i<LEAD_STEPS.length;i++)if(!l.sent[i])return "Follow-up on day "+(l.created+LEAD_STEPS[i]);
+ return "Sequence complete";
+}
+function nextQuote(q){
+ if(q.status!=="Pending")return "Stopped. Quote is "+q.status.toLowerCase();
+ for(var i=0;i<QUOTE_STEPS.length;i++)if(!q.sent[i])return "Next follow-up on day "+(q.sentDay+QUOTE_STEPS[i]);
+ return "Expires on day "+(q.sentDay+QUOTE_EXPIRY);
+}
+function render(){
+ $("dayLabel").textContent="Day "+day;
+ $("logCount").textContent=log.length?"("+log.length+")":"";
+ $("leadsBox").innerHTML=leads.length?'<table><thead><tr><th>Customer</th><th>Request</th><th>Received</th><th>Status</th><th>Follow-up</th></tr></thead><tbody>'+
+  leads.slice().reverse().map(function(l){return '<tr><td><b>'+esc(l.name)+'</b><br><span class="muted">'+esc(l.email)+'</span></td><td>'+esc(l.service)+'<br><span class="muted">'+esc(l.msg)+'</span></td><td>Day '+l.created+'</td><td><span class="tag t-'+l.status+'">'+l.status+'</span><br>'+statusSel(["New","Contacted","Quoted","Won","Lost"],l.status,"lead",l.id)+'</td><td class="muted">'+nextLead(l)+'</td></tr>'}).join("")+'</tbody></table>'
+  :'<div class="empty">No inquiries yet. Send one from the customer tab.</div>';
+ $("quotesBox").innerHTML=quotes.length?'<table><thead><tr><th>Customer</th><th>Job</th><th>Amount</th><th>Sent</th><th>Status</th><th>Follow-up</th></tr></thead><tbody>'+
+  quotes.slice().reverse().map(function(q){return '<tr><td><b>'+esc(q.name)+'</b></td><td>'+esc(q.job)+'</td><td>'+money(q.amt)+'</td><td>Day '+q.sentDay+'</td><td><span class="tag t-'+q.status+'">'+q.status+'</span><br>'+statusSel(["Pending","Accepted","Declined","Expired"],q.status,"quote",q.id)+'</td><td class="muted">'+nextQuote(q)+'</td></tr>'}).join("")+'</tbody></table>'
+  :'<div class="empty">No quotes yet. Record one above.</div>';
+ $("logBox").innerHTML=log.length?log.map(function(m){return '<div class="msg '+m.cls+'"><h4>'+esc(m.subject)+'</h4><span class="muted">Day '+m.day+' · '+esc(m.kind)+' · to '+esc(m.to)+'</span><p>'+esc(m.body)+'</p></div>'}).join("")
+  :'<div class="empty">No messages yet.</div>';
+}
+function show(t){
+ ["form","leads","quotes","log"].forEach(function(k){$("p-"+k).classList.toggle("on",k===t)});
+ document.querySelectorAll(".tabs button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.tab===t)});
+}
+document.querySelectorAll(".tabs button").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.tab)})});
+document.querySelectorAll("[data-skip]").forEach(function(b){b.addEventListener("click",function(){var n=+b.dataset.skip;for(var i=0;i<n;i++)step();render()})});
+document.addEventListener("change",function(e){
+ var t=e.target;if(!t.dataset||!t.dataset.type)return;
+ var list=t.dataset.type==="lead"?leads:quotes;
+ list.forEach(function(x){if(x.id===+t.dataset.id)x.status=t.value});render();
+});
+$("sendBtn").addEventListener("click",function(){
+ var n=$("fName").value.trim()||"New Customer",e=$("fEmail").value.trim()||"customer@example.com";
+ addLead(n,e,$("fService").value,$("fMsg").value.trim()||"(no message)");render();
+ $("didBox").innerHTML='<div class="did"><b>Inquiry sent. Here is what just happened:</b><ol><li>The lead was saved with status New.</li><li>The customer received an instant acknowledgment.</li><li>The business owner was alerted.</li><li>Follow-ups were scheduled for day '+(day+1)+' and day '+(day+3)+' if nobody responds.</li></ol><p><button class="btn alt" id="goLeads">See the owner’s view</button> <button class="btn alt" id="goLog">See messages sent</button></p></div>';
+ $("goLeads").onclick=function(){show("leads")};$("goLog").onclick=function(){show("log")};
+});
+$("addQuote").addEventListener("click",function(){
+ addQuote($("qName").value.trim()||"Customer",+$("qAmt").value||0,$("qJob").value.trim()||"Job");render();
+});
+addLead("Maria Lopez","maria@example.com","Roof repair","Water stain on bedroom ceiling.");
+addQuote("Daniel Brooks",8400,"Roof replacement");
+log=[];send("Alert to business owner","owner@summitroofing.example","Sample data loaded","Two sample records are in the dashboard so you can explore right away.","owner");
+render();
+})();
+</script>
+</body>
+</html>
